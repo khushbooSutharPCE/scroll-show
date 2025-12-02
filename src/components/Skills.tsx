@@ -1,7 +1,17 @@
 import { motion } from "framer-motion";
-import { Code2, Database, Server, Cloud, TestTube, Users } from "lucide-react";
+import { Code2, Database, Server, Cloud, TestTube, Users, BarChart3, Radar } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useState } from "react";
+import {
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar as RechartsRadar,
+  ResponsiveContainer,
+  Legend,
+  Tooltip,
+} from "recharts";
 
 const skills = [
   {
@@ -74,6 +84,21 @@ const skills = [
 
 const Skills = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<"bars" | "radar">("bars");
+
+  // Prepare data for radar chart
+  const radarData = skills[0].items.map((_, itemIndex) => {
+    const dataPoint: any = { skill: "" };
+    skills.forEach((skillCategory) => {
+      if (skillCategory.items[itemIndex]) {
+        dataPoint[skillCategory.category] = skillCategory.items[itemIndex].level;
+        if (!dataPoint.skill) {
+          dataPoint.skill = skillCategory.items[itemIndex].name.split(",")[0];
+        }
+      }
+    });
+    return dataPoint;
+  });
 
   return (
     <section className="relative py-32 px-6 bg-muted/30">
@@ -88,11 +113,44 @@ const Skills = () => {
           <h2 className="text-5xl md:text-6xl font-bold mb-6 text-foreground">
             Technical Skills
           </h2>
-          <div className="h-1 w-24 bg-gradient-to-r from-primary to-secondary mx-auto" />
+          <div className="h-1 w-24 bg-gradient-to-r from-primary to-secondary mx-auto mb-8" />
+          
+          {/* Toggle Switch */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="flex items-center justify-center gap-4"
+          >
+            <button
+              onClick={() => setViewMode("bars")}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                viewMode === "bars"
+                  ? "bg-primary text-primary-foreground shadow-glow-cyan"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              Progress Bars
+            </button>
+            <button
+              onClick={() => setViewMode("radar")}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                viewMode === "radar"
+                  ? "bg-secondary text-secondary-foreground shadow-glow-pink"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Radar className="w-4 h-4" />
+              Radar Chart
+            </button>
+          </motion.div>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {skills.map((skill, index) => {
+        {viewMode === "bars" ? (
+          <div className="grid md:grid-cols-2 gap-8">
+            {skills.map((skill, index) => {
             const Icon = skill.icon;
             const isHovered = hoveredIndex === index;
             
@@ -186,7 +244,62 @@ const Skills = () => {
               </motion.div>
             );
           })}
-        </div>
+          </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="bg-card border border-border rounded-xl p-8 mt-8"
+          >
+            <ResponsiveContainer width="100%" height={600}>
+              <RadarChart data={radarData}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis
+                  dataKey="skill"
+                  tick={{ fill: "hsl(var(--foreground))", fontSize: 12 }}
+                />
+                <PolarRadiusAxis
+                  angle={90}
+                  domain={[0, 100]}
+                  tick={{ fill: "hsl(var(--muted-foreground))" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "0.5rem",
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                <Legend
+                  wrapperStyle={{
+                    paddingTop: "20px",
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                {skills.map((skill, index) => (
+                  <RechartsRadar
+                    key={skill.category}
+                    name={skill.category}
+                    dataKey={skill.category}
+                    stroke={
+                      skill.color === "primary"
+                        ? "hsl(var(--primary))"
+                        : "hsl(var(--secondary))"
+                    }
+                    fill={
+                      skill.color === "primary"
+                        ? "hsl(var(--primary))"
+                        : "hsl(var(--secondary))"
+                    }
+                    fillOpacity={0.3}
+                  />
+                ))}
+              </RadarChart>
+            </ResponsiveContainer>
+          </motion.div>
+        )}
       </div>
     </section>
   );

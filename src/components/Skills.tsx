@@ -34,7 +34,7 @@ const skills = [
       { name: "Authentication & Authorization", level: 82 },
       { name: "MVC Architecture & Clean Code", level: 80 },
     ],
-    color: "secondary",
+    color: "primary",
   },
   {
     category: "Databases",
@@ -56,7 +56,7 @@ const skills = [
       { name: "Docker Containerization", level: 72 },
       { name: "Vercel, Netlify, AWS", level: 80 },
     ],
-    color: "secondary",
+    color: "primary",
   },
   {
     category: "Testing & Tools",
@@ -78,7 +78,7 @@ const skills = [
       { name: "Team Collaboration", level: 85 },
       { name: "Agile Methodologies", level: 80 },
     ],
-    color: "secondary",
+    color: "primary",
   },
 ];
 
